@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Architected // EP 02 Lab — Bloodstream Nanobots: Physics vs. Hype</title>
+<meta name="description" content="Explore real low-Reynolds-number fluid mechanics, Purcell's Scallop Theorem, Brownian motion, and verified 2025–2026 medical microrobot literature." />
+<meta property="og:url" content="https://git-architected.github.io/ep02/" />
+<meta property="og:title" content="Architected // EP 02 — Interactive Low-Reynolds &amp; Microbot Lab" />
+<meta property="og:description" content="Shrink a submarine from 1 meter to 100 nanometers, watch inertia vanish, and audit 2025–2026 medical microrobot papers." />
+<meta property="og:image" content="https://git-architected.github.io/assets/thumbnail_ep02.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="../assets/architected_avatar.png" />
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0f172a;
+    --border: rgba(148, 163, 184, 0.2);
+    --fg: #f8fafc;
+    --muted: #94a3b8;
+    --teal: #2dd4bf;
+    --rose: #fb7185;
+    --sky: #38bdf8;
+    --amber: #fbbf24;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 20% 0%, #141936 0%, var(--bg) 55%);
+    color: var(--fg);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 30px 20px 72px; }
+  .brand-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 18px; margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-nav a {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--fg);
+    font-weight: 900; letter-spacing: 0.08em; font-size: 15px;
+  }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1.5px solid rgba(45, 212, 191, 0.65);
+    background: rgba(45, 212, 191, 0.1);
+    display: grid; place-items: center;
+    font-family: ui-monospace, monospace; color: var(--teal);
+  }
+  .kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; letter-spacing: 0.08em; color: var(--purple);
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  h1 { font-size: clamp(28px, 4.5vw, 42px); font-weight: 800; line-height: 1.15; margin-bottom: 12px; }
+  .lead { color: var(--muted); max-width: 760px; font-size: 16px; margin-bottom: 28px; }
+  .card {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; margin-bottom: 24px;
+  }
+  .card h2 { font-size: 20px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    padding: 14px 16px; border-radius: 12px;
+    background: rgba(7, 11, 20, 0.75); border: 1px solid var(--border);
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .controls label { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+  .controls input[type="range"] { accent-color: var(--teal); width: 160px; }
+  .controls .val { font-family: ui-monospace, monospace; color: var(--fg); min-width: 72px; }
+  .btn {
+    padding: 7px 13px; border-radius: 8px;
+    border: 1px solid rgba(45, 212, 191, 0.45);
+    background: rgba(45, 212, 191, 0.14); color: #ccfbf1;
+    font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  .btn:hover { background: rgba(45, 212, 191, 0.25); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .panel {
+    background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 700; gap: 8px; }
+  .mono { font-family: ui-monospace, monospace; font-size: 13px; }
+  canvas { width: 100%; height: 260px; display: block; border-radius: 8px; }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-top: 16px;
+  }
+  .stat {
+    background: rgba(7, 11, 20, 0.8); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .stat-k { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+  .stat-v { font-family: ui-monospace, monospace; font-size: 18px; font-weight: 800; margin-top: 4px; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace; white-space: nowrap; }
+  .pill-real { background: rgba(45, 212, 191, 0.16); color: var(--teal); }
+  .pill-hype { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+  .pill-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+  .row {
+    display: grid; grid-template-columns: 1.2fr 2fr auto; gap: 14px;
+    align-items: center; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px;
+  }
+  @media (max-width: 680px) { .row { grid-template-columns: 1fr; } }
+  .sources { list-style: none; display: grid; gap: 10px; }
+  .sources li {
+    padding: 10px 14px; border-radius: 10px;
+    background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border);
+    font-size: 13.5px; color: var(--muted);
+  }
+  .sources a { color: var(--sky); text-decoration: none; font-weight: 600; }
+  .sources a:hover { text-decoration: underline; }
+  .cta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.14), rgba(45, 212, 191, 0.10));
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    border-radius: 16px; padding: 22px;
+  }
+  .cta h3 { font-size: 18px; margin-bottom: 4px; }
+  .cta p { color: var(--muted); font-size: 14px; max-width: 640px; }
+  a.cta-btn {
+    text-decoration: none; padding: 10px 18px; border-radius: 10px;
+    background: var(--teal); color: #050810; font-weight: 800; font-size: 14px; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand-nav">
+    <a href="../"><span class="brand-mark">A</span> ARCHITECTED</a>
+    <span class="kicker" style="margin:0;color:var(--sky);">MATTER • CODE • SIMULATION</span>
+  </div>
+  <div class="kicker">EPISODE 02 // INTERACTIVE COMPANION LAB</div>
+  <h1>Bloodstream Nanobots: Reynolds-Number &amp; Brownian Scale Explorer</h1>
+  <p class="lead">
+    Drag a vehicle from human submarine scale (1 m) down to blood-cell (8 µm) and nanoparticle (100 nm) scale.
+    Watch the Reynolds number collapse across 11 orders of magnitude, triggering Purcell's Scallop Theorem and Brownian thermal buffeting—then audit the verified 2025–2026 primary papers.
+  </p>
+
+  <section class="card">
+    <h2>1. Live Scale &amp; Stokes-Flow Simulator</h2>
+    <p class="sub">Compare a reciprocal flapping fin against a symmetry-breaking magnetic helical corkscrew in blood plasma (μ = 3.0 mPa·s, T = 310 K).</p>
+
+    <div class="controls">
+      <label>Characteristic Size L
+        <input id="sizeExp" type="range" min="-7" max="0" step="0.05" value="-5.1" />
+        <span id="sizeVal" class="val">7.9 µm</span>
+      </label>
+      <label>B-Field Frequency
+        <input id="freq" type="range" min="1" max="10" step="0.5" value="5" />
+        <span id="freqVal" class="val">5.0 Hz</span>
+      </label>
+      <button id="presetMacro" class="btn" type="button">1 m (Macro Sub)</button>
+      <button id="presetRbc" class="btn" type="button">8 µm (ETH Clot Bot)</button>
+      <button id="presetLnp" class="btn" type="button">100 nm (LNP)</button>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <span>Reciprocal Fin (Sci-Fi Sub)</span>
+          <span id="finStatus" class="mono" style="color:var(--rose)">TRAPPED (Δx ≈ 0)</span>
+        </div>
+        <canvas id="cFin"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span>Magnetic Helical Swimmer</span>
+          <span id="helixStatus" class="mono" style="color:var(--teal)">SYMMETRY BROKEN</span>
+        </div>
+        <canvas id="cHelix"></canvas>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-k">REYNOLDS NUMBER (Re)</div><div id="sRe" class="stat-v" style="color:var(--amber)">—</div></div>
+      <div class="stat"><div class="stat-k">COASTING DISTANCE</div><div id="sCoast" class="stat-v" style="color:var(--rose)">—</div></div>
+      <div class="stat"><div class="stat-k">BROWNIAN DIFFUSION (D)</div><div id="sBrown" class="stat-v" style="color:var(--sky)">—</div></div>
+      <div class="stat"><div class="stat-k">DOMINANT PHYSICS REGIME</div><div id="sRegime" class="stat-v" style="color:var(--teal);font-size:15px">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Physics vs. Hype Audit (Verified 2025–2026 Literature)</h2>
+    <p class="sub">Every claim in Episode 02 anchored to peer-reviewed studies and FDA regulatory frameworks.</p>
+    <div class="row">
+      <strong>"Autonomous metallic submarines patrol veins today"</strong>
+      <span style="color:var(--muted)">Fails Purcell's Scallop Theorem (Re ≪ 1) and L³ battery volume limits. Zero untethered bloodstream microbots are FDA-approved in humans as of Dec 2026.</span>
+      <span class="pill pill-hype">PURE SCI-FI HYPE</span>
+    </div>
+    <div class="row">
+      <strong>"External magnets steer capsules against &gt;20 cm/s blood flow"</strong>
+      <span style="color:var(--muted)">Verified by ETH Zurich in <em>Science</em> (Nov 2025, doi:10.1126/science.adx1708): X-ray-tracked gel capsules achieved &gt;95% model targeting and steered in live pigs &amp; sheep CSF.</span>
+      <span class="pill pill-real">PRECLINICAL 2025</span>
+    </div>
+    <div class="row">
+      <strong>"8 µm tumbling microbots dissolve clots 6× faster"</strong>
+      <span style="color:var(--muted)">ETH Zurich &amp; Charité Berlin (Nov 2026): RBC-sized magnetic gel cocoons somersault along walls to stir stagnant blood, dissolving clots 6× faster in models and doubling reopened flow in live pigs.</span>
+      <span class="pill pill-real">PRECLINICAL 2026</span>
+    </div>
+    <div class="row">
+      <strong>"Passive cancer nanoparticles reach tumors at ~0.7% median dose"</strong>
+      <span style="color:var(--muted)">Wilhelm et al. (<em>Nat. Rev. Mater.</em>) and Oct 2026 ML updates on the Nano-Tumor Database (<em>Front. Bioeng. Biotechnol.</em>) confirm liver/spleen clearance traps &gt;95% of systemic nanoparticles.</span>
+      <span class="pill pill-warn">BIOLOGICAL WALL</span>
+    </div>
+    <div class="row">
+      <strong>"Turning off the magnet safely stops a microbot"</strong>
+      <span style="color:var(--muted)"><em>Pharmaceutics</em> (Oct 2026) and Max Planck's May 2026 biohybrid TRAIL study stress passive blood drift, drug leakage, and liver/spleen persistence require multi-year clearance proof.</span>
+      <span class="pill pill-warn">GOVERNANCE GAP</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Primary Sources &amp; Verification Links</h2>
+    <p class="sub">Read the underlying 2025–2026 peer-reviewed studies and FDA combination-product guidance directly.</p>
+    <ul class="sources">
+      <li><a href="https://ethz.ch/en/news-and-events/eth-news/news/2025/11/microrobots-finding-their-way.html" target="_blank" rel="noopener">ETH Zurich — Science (Nov 2025, doi:10.1126/science.adx1708)</a> — Landers et al., <em>Clinically ready magnetic microrobots for targeted therapies</em> (live pigs &amp; sheep CSF).</li>
+      <li><a href="https://ethz.ch/en/news-and-events/eth-news/news/2026/11/dissolving-blood-clots-with-flow-generating-microbots.html" target="_blank" rel="noopener">ETH Zurich &amp; Charité Berlin (Nov 2026)</a> — Schürle Lab, 8 µm flow-generating magnetic gel microbots accelerating clot lysis 6× in models and 2× in live pigs.</li>
+      <li><a href="https://www.rdworldonline.com/biohybrid-robots-deliver-cancer-treatments-directly-to-tumors/" target="_blank" rel="noopener">Max Planck Institute for Intelligent Systems — Science Advances (May 2026)</a> — TRAIL-secreting cellular microrobots with 500 nm FePt magnetic Janus particles.</li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/42978960/" target="_blank" rel="noopener">Frontiers in Bioengineering &amp; Biotechnology (Oct 2026, doi:10.3389/fbioe.2026.1919132)</a> — Explainable ML on the updated Nano-Tumor Database addressing the ~0.7% tumor delivery barrier.</li>
+      <li><a href="https://www.mdpi.com/1999-4923/18/11/1381" target="_blank" rel="noopener">Pharmaceutics 2026, 18(11), 1381 (Oct 2026)</a> &amp; <a href="https://www.fda.gov/combination-products/guidance-regulatory-information/combination-products-guidance-documents" target="_blank" rel="noopener">FDA Office of Combination Products</a> — Translational safety, retrieval/biodegradation requirements, and multi-center regulatory review.</li>
+    </ul>
+  </section>
+
+  <section class="cta">
+    <div>
+      <h3>Explore All Architected Interactive Labs</h3>
+      <p>
+        Every Architected episode pairs deterministic physics code with a primary-source audit and ethics red-team.
+        Also try Episode 01's interactive Auxetic Metamaterial Simulator.
+      </p>
+    </div>
+    <a class="cta-btn" href="../ep01/">← Try EP 01 Metamaterial Lab</a>
+  </section>
+</div>
+
+<script>
+(() => {
+  const sizeEl = document.getElementById("sizeExp");
+  const freqEl = document.getElementById("freq");
+  const cFin = document.getElementById("cFin");
+  const cHelix = document.getElementById("cHelix");
+
+  document.getElementById("presetMacro").onclick = () => { sizeEl.value = "0.0"; };
+  document.getElementById("presetRbc").onclick = () => { sizeEl.value = "-5.1"; };
+  document.getElementById("presetLnp").onclick = () => { sizeEl.value = "-7.0"; };
+
+  const RHO = 1060; // blood density kg/m^3
+  const MU = 0.003; // blood plasma effective viscosity Pa·s
+  const KB_T = 1.380649e-23 * 310; // thermal energy at 37 C (J)
+
+  function fmtLen(m) {
+    if (m >= 0.01) return `${m.toFixed(2)} m`;
+    if (m >= 1e-3) return `${(m * 1e3).toFixed(1)} mm`;
+    if (m >= 1e-6) return `${(m * 1e6).toFixed(1)} µm`;
+    return `${(m * 1e9).toFixed(0)} nm`;
+  }
+
+  function fmtSci(v) {
+    if (v === 0) return "0";
+    const e = Math.floor(Math.log10(Math.abs(v)));
+    const m = v / Math.pow(10, e);
+    return `${m.toFixed(1)} × 10^${e}`;
+  }
+
+  function prep(canvas) {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(200, r.width), h = Math.max(180, r.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  let t = 0, finX = 0, helixX = 0, last = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const L = Math.pow(10, parseFloat(sizeEl.value));
+    const f = parseFloat(freqEl.value);
+    t += dt;
+
+    // Characteristic swimming speed ~ 5 body-lengths/sec capped realistically
+    const v = Math.min(1.5, 5 * L * (f / 5));
+    const Re = (RHO * v * L) / MU;
+    // Exact analytical stopping distance integrating Stokes + quadratic drag (Cd0 = 0.44)
+    const CD0 = 0.44;
+    const coast = ((4 * L) / (3 * CD0)) * Math.log(1 + (CD0 * Re) / 24);
+    const D = KB_T / (3 * Math.PI * MU * L); // Stokes-Einstein diffusivity m^2/s
+
+    document.getElementById("sizeVal").textContent = fmtLen(L);
+    document.getElementById("freqVal").textContent = `${f.toFixed(1)} Hz`;
+    document.getElementById("sRe").textContent = Re < 0.01 || Re > 999 ? fmtSci(Re) : Re.toFixed(2);
+    document.getElementById("sCoast").textContent =
+      coast < 1e-10 ? "< 0.1 nm (Atomic)" : (coast < 1e-8 ? `${(coast * 1e9).toFixed(2)} nm` : fmtLen(coast));
+    document.getElementById("sBrown").textContent = `${(D * 1e12).toExponential(1)} µm²/s`;
+    document.getElementById("sRegime").textContent =
+      Re > 10 ? "INERTIAL (MACRO)" : (L < 5e-7 ? "STOKES + BROWNIAN" : "VISCOUS STOKES");
+
+    const inertiaFrac = Math.min(1, Math.max(0, (Math.log10(Re) + 1) / 3));
+    const brownJitter = Math.min(1, Math.max(0, (-parseFloat(sizeEl.value) - 5.3) / 1.7));
+
+    document.getElementById("finStatus").textContent = inertiaFrac < 0.15 ? "TRAPPED (Δx ≈ 0)" : "GLIDING (INERTIA)";
+    document.getElementById("finStatus").style.color = inertiaFrac < 0.15 ? "var(--rose)" : "var(--amber)";
+
+    // Advance positions
+    finX = (finX + dt * inertiaFrac * 42 * (f / 5)) % 220;
+    helixX = (helixX + dt * 36 * (f / 5)) % 240;
+
+    // Draw Left Canvas: Reciprocal Fin
+    {
+      const { ctx, w, h } = prep(cFin);
+      ctx.fillStyle = "#060a13"; ctx.fillRect(0, 0, w, h);
+      const flap = Math.sin(t * f * 1.4);
+      const cx = w * 0.45 + (inertiaFrac > 0.1 ? (finX - 90) : flap * 18) + (Math.random() - 0.5) * brownJitter * 10;
+      const cy = h * 0.5 + (Math.random() - 0.5) * brownJitter * 10;
+
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(251, 113, 133, 0.35)";
+      ctx.beginPath(); ctx.moveTo(w * 0.45, 16); ctx.lineTo(w * 0.45, h - 16); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const ang = 0.45 + 0.38 * flap;
+      ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 26 - Math.cos(ang) * 40, cy - Math.sin(ang) * 40);
+      ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 26 - Math.cos(ang) * 40, cy + Math.sin(ang) * 40);
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(cx + 4, cy, 34, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Draw Right Canvas: Magnetic Helical Corkscrew
+    {
+      const { ctx, w, h } = prep(cHelix);
+      ctx.fillStyle = "#060a13"; ctx.fillRect(0, 0, w, h);
+      const hx = 96 + (helixX / 240) * (w - 150) + (Math.random() - 0.5) * brownJitter * 6;
+      const hy = h * 0.5 + (Math.random() - 0.5) * brownJitter * 6;
+
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.3)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(16, hy); ctx.lineTo(hx - 64, hy); ctx.stroke();
+
+      for (let i = 0; i < 36; i++) {
+        const f0 = i / 36, f1 = (i + 1) / 36;
+        const p0 = f0 * 3 * Math.PI * 2 - t * f * 2.2;
+        const p1 = f1 * 3 * Math.PI * 2 - t * f * 2.2;
+        ctx.strokeStyle = Math.cos(p0) > 0 ? "#2dd4bf" : "#0f766e";
+        ctx.lineWidth = 3 + (0.5 + 0.5 * Math.cos(p0)) * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(hx - 14 - (1 - f0) * 72, hy + Math.sin(p0) * 14);
+        ctx.lineTo(hx - 14 - (1 - f1) * 72, hy + Math.sin(p1) * 14);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(hx, hy, 15, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
