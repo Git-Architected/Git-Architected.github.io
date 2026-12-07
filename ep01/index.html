@@ -151,6 +151,28 @@
     font-weight: 800;
     font-size: 14px;
   }
+  .video-player {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #03060c;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+    margin-bottom: 14px;
+  }
+  .chapters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chap-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(7, 11, 20, 0.8);
+    color: var(--fg);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .chap-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .chap-ts { font-family: ui-monospace, monospace; color: var(--sky); font-weight: 700; margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -159,12 +181,27 @@
     <a href="../"><span class="brand-mark">A</span> ARCHITECTED</a>
     <span class="kicker" style="margin:0;">MATTER • CODE • SIMULATION</span>
   </div>
-  <div class="kicker">EPISODE 01 // INTERACTIVE COMPANION LAB</div>
-  <h1>When Geometry Beats Chemistry: Metamaterial Sandbox</h1>
+  <div class="kicker">EPISODE 01 // FULL EPISODE &amp; INTERACTIVE LAB</div>
+  <h1>How AI Invents "Impossible" Materials (And Who Owns Geometry)</h1>
   <p class="lead">
-    Explore the exact cellular-solid kinematics from Episode 01. Invert the strut angle from positive (standard honeycomb)
-    to negative (re-entrant auxetic metamaterial), apply tensile or impact loads, and inspect the verified 2025–2026 research and patent ethics behind AI inverse design.
+    Watch the full Episode 01 visual explainer below, then experiment directly with the cellular-solid kinematics simulator—inverting
+    strut angles to flip Poisson's ratio negative and auditing the 2025–2026 inverse-design papers &amp; USPTO patent shift.
   </p>
+
+  <section class="card">
+    <h2>Watch Episode 01 (3:44 · 1080p HD · Closed Captions)</h2>
+    <p class="sub">Narrated with synchronized English captions. Click any chapter below to jump directly to that section.</p>
+    <video id="epPlayer" class="video-player" controls preload="metadata" poster="../assets/thumbnail_ep01.png">
+      <source src="./video.mp4" type="video/mp4" />
+      <track kind="captions" label="English" srclang="en" src="./captions.vtt" default />
+    </video>
+    <div class="chapters">
+      <button class="chap-btn" type="button" onclick="const v=document.getElementById('epPlayer');v.currentTime=0;v.play();"><span class="chap-ts">0:00</span>The Auxetic Paradox</button>
+      <button class="chap-btn" type="button" onclick="const v=document.getElementById('epPlayer');v.currentTime=49;v.play();"><span class="chap-ts">0:49</span>Why Image AI Fails at Physics</button>
+      <button class="chap-btn" type="button" onclick="const v=document.getElementById('epPlayer');v.currentTime=106;v.play();"><span class="chap-ts">1:46</span>Digital-to-Physical Bottleneck</button>
+      <button class="chap-btn" type="button" onclick="const v=document.getElementById('epPlayer');v.currentTime=158;v.play();"><span class="chap-ts">2:38</span>Who Owns AI-Discovered Geometry?</button>
+    </div>
+  </section>
 
   <section class="card">
     <h2>1. Live Auxetic Lattice Simulator</h2>

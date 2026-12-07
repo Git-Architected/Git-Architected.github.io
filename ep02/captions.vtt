@@ -1,0 +1,381 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.972
+Every sci-fi trailer pictures medical nanobots the
+
+2
+00:00:03.042 --> 00:00:04.284
+exact same way:
+
+3
+00:00:04.667 --> 00:00:07.941
+tiny metallic submarines with spinning propellers, hunting
+
+4
+00:00:07.999 --> 00:00:10.925
+down cancer cells inside crystal-clear veins.
+
+5
+00:00:11.529 --> 00:00:14.036
+Shrink a submarine down to blood-cell size,
+
+6
+00:00:14.245 --> 00:00:16.056
+and physics kills it immediately.
+
+7
+00:00:16.439 --> 00:00:18.761
+At the micron scale, blood stops behaving
+
+8
+00:00:18.819 --> 00:00:21.246
+like water and starts behaving like thick,
+
+9
+00:00:21.269 --> 00:00:24.288
+sticky honey. Fluid physicists measure that with
+
+10
+00:00:24.322 --> 00:00:27.062
+the Reynolds number—and for a microbot, it
+
+11
+00:00:27.109 --> 00:00:28.711
+drops below one thousandth.
+
+12
+00:00:29.152 --> 00:00:32.403
+Inertia vanishes. Stop pushing, and you coast
+
+13
+00:00:32.496 --> 00:00:34.040
+less than the width of an atom.
+
+14
+00:00:34.551 --> 00:00:37.790
+Worse, Nobel physicist Edward Purcell proved the
+
+15
+00:00:37.837 --> 00:00:40.960
+Scallop Theorem: in sticky Stokes flow, any
+
+16
+00:00:41.029 --> 00:00:43.653
+simple back-and-forth fin stroke just pushes you
+
+17
+00:00:43.723 --> 00:00:45.720
+forward, then drags you right back to
+
+18
+00:00:45.766 --> 00:00:46.695
+where you started.
+
+19
+00:00:47.020 --> 00:00:49.319
+And batteries shrink by volume, so there
+
+20
+00:00:49.354 --> 00:00:51.188
+is no room for an onboard motor.
+
+21
+00:00:51.792 --> 00:00:53.998
+To move at all, real microbots have
+
+22
+00:00:54.033 --> 00:00:57.783
+to break symmetry—using corkscrew spins or tumbling
+
+23
+00:00:57.829 --> 00:01:00.685
+along vessel walls, powered by magnets outside
+
+24
+00:01:00.720 --> 00:01:01.765
+your body.
+
+25
+00:01:02.700 --> 00:01:05.068
+Even if you solve swimming, your bloodstream
+
+26
+00:01:05.138 --> 00:01:06.462
+is not an empty highway.
+
+27
+00:01:06.845 --> 00:01:08.923
+It is a violently pulsing traffic jam
+
+28
+00:01:09.202 --> 00:01:11.512
+packed with red blood cells moving faster
+
+29
+00:01:11.558 --> 00:01:14.670
+than twenty centimeters per second—and patrolled by
+
+30
+00:01:14.728 --> 00:01:17.549
+immune sentries built to destroy anything foreign.
+
+31
+00:01:18.060 --> 00:01:20.835
+That is why passive cancer nanoparticles hit
+
+32
+00:01:20.881 --> 00:01:21.857
+a famous wall.
+
+33
+00:01:22.367 --> 00:01:25.165
+Across a decade of preclinical studies—and still
+
+34
+00:01:25.212 --> 00:01:28.985
+a central puzzle in 2026 machine-learning models—the
+
+35
+00:01:29.043 --> 00:01:32.282
+median fraction of injected nanoparticles that actually
+
+36
+00:01:32.352 --> 00:01:34.419
+reach a solid tumor is roughly zero
+
+37
+00:01:34.500 --> 00:01:35.684
+point seven percent.
+
+38
+00:01:36.381 --> 00:01:38.842
+Over ninety-five percent get swept into the
+
+39
+00:01:38.900 --> 00:01:39.933
+liver and spleen.
+
+40
+00:01:40.537 --> 00:01:43.230
+So real medical robotics changed tactics.
+
+41
+00:01:43.556 --> 00:01:45.866
+Instead of injecting free-swimming bots into your
+
+42
+00:01:45.924 --> 00:01:48.246
+arm and hoping for magic, teams like
+
+43
+00:01:48.292 --> 00:01:51.113
+ETH Zurich deploy a soluble magnetic capsule
+
+44
+00:01:51.229 --> 00:01:53.041
+through a standard catheter right near the
+
+45
+00:01:53.075 --> 00:01:56.547
+target—then use external magnetic fields to hug
+
+46
+00:01:56.605 --> 00:01:59.449
+the slower vessel wall, fight arterial currents,
+
+47
+00:01:59.565 --> 00:02:01.957
+and steer into the exact blocked branch.
+
+48
+00:02:02.900 --> 00:02:04.850
+So where does reality actually stand at
+
+49
+00:02:04.885 --> 00:02:06.557
+the end of 2026?
+
+50
+00:02:07.254 --> 00:02:09.378
+Let us separate clinical medicine from lab
+
+51
+00:02:09.460 --> 00:02:10.841
+demos and pure hype.
+
+52
+00:02:11.282 --> 00:02:13.221
+What is approved in humans today is
+
+53
+00:02:13.291 --> 00:02:16.066
+not tiny robots—it is smart chemistry:
+
+54
+00:02:17.180 --> 00:02:21.696
+fifty-to-one-hundred-nanometer lipid nanoparticles and liposomal drugs that
+
+55
+00:02:21.766 --> 00:02:23.461
+ride the bloodstream passively.
+
+56
+00:02:23.844 --> 00:02:27.815
+Meanwhile, active microbots crossed huge preclinical milestones
+
+57
+00:02:27.885 --> 00:02:28.999
+over the past year.
+
+58
+00:02:29.603 --> 00:02:33.272
+In late 2025, ETH Zurich published magnetic
+
+59
+00:02:33.341 --> 00:02:35.873
+gel capsules in Science tracked live by
+
+60
+00:02:35.954 --> 00:02:39.007
+X-ray inside pigs and sheep, dissolving on
+
+61
+00:02:39.077 --> 00:02:41.155
+command via magnetic heating.
+
+62
+00:02:41.666 --> 00:02:44.638
+And in November 2026, a second ETH
+
+63
+00:02:44.685 --> 00:02:48.307
+and Charite Berlin team unveiled eight-micron magnetic
+
+64
+00:02:48.377 --> 00:02:51.395
+gel cocoons that somersault along vessel walls,
+
+65
+00:02:51.604 --> 00:02:54.402
+stirring stagnant blood around stroke clots to
+
+66
+00:02:54.460 --> 00:02:56.585
+dissolve them six times faster in vessel
+
+67
+00:02:56.643 --> 00:02:59.174
+models and double reopened flow in live
+
+68
+00:02:59.220 --> 00:03:03.632
+pigs. In May 2026, Max Planck researchers
+
+69
+00:03:03.702 --> 00:03:07.127
+also steered cancer-killing biohybrid cells in lab
+
+70
+00:03:07.196 --> 00:03:12.351
+tumor spheroids. Incredible engineering—yet zero untethered bloodstream
+
+71
+00:03:12.409 --> 00:03:15.346
+microbots are approved in human patients today.
+
+72
+00:03:16.300 --> 00:03:18.634
+Which leaves the hardest hurdle outside fluid
+
+73
+00:03:18.680 --> 00:03:22.465
+physics: who regulates active micro-machines once they
+
+74
+00:03:22.535 --> 00:03:23.742
+enter a human vein?
+
+75
+00:03:24.439 --> 00:03:27.028
+Agencies like the FDA have no standalone
+
+76
+00:03:27.074 --> 00:03:29.303
+legal category for medical nanorobots.
+
+77
+00:03:29.814 --> 00:03:34.284
+A drug-loaded magnetic microbot triggers combination-product review—colliding
+
+78
+00:03:34.342 --> 00:03:37.698
+drug chemistry, external magnetic hardware, and living
+
+79
+00:03:37.767 --> 00:03:39.253
+biologics all at once.
+
+80
+00:03:39.636 --> 00:03:42.434
+And as an October 2026 Pharmaceutics review
+
+81
+00:03:42.504 --> 00:03:45.128
+warned, shutting off an external magnet is
+
+82
+00:03:45.198 --> 00:03:46.405
+not a true kill switch:
+
+83
+00:03:46.730 --> 00:03:49.215
+blood still carries the particles, drugs can
+
+84
+00:03:49.273 --> 00:03:51.676
+still leak, and metallic beads can linger
+
+85
+00:03:51.745 --> 00:03:53.893
+in the liver and spleen unless complete
+
+86
+00:03:53.928 --> 00:03:56.331
+biodegradation is proven over years.
+
+87
+00:03:57.028 --> 00:04:00.801
+Meanwhile, operating-room magnetic coil suites risk making
+
+88
+00:04:00.859 --> 00:04:03.611
+precision stroke robotics a luxury of elite
+
+89
+00:04:03.657 --> 00:04:06.281
+hospitals unless built to scale globally.
+
+90
+00:04:06.977 --> 00:04:09.311
+Play with the live Reynolds-number and bloodstream
+
+91
+00:04:09.392 --> 00:04:12.678
+simulator in the companion lab below—and tell
+
+92
+00:04:12.736 --> 00:04:15.975
+me: when active microbots reach human trials,
+
+93
+00:04:16.184 --> 00:04:18.808
+should regulators fast-track them for lethal strokes
+
+94
+00:04:18.854 --> 00:04:22.093
+and inoperable tumors, or demand multi-year clearance
+
+95
+00:04:22.140 --> 00:04:23.266
+proof first?

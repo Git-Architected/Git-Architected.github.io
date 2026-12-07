@@ -127,6 +127,19 @@
     text-decoration: none; padding: 10px 18px; border-radius: 10px;
     background: var(--teal); color: #050810; font-weight: 800; font-size: 14px; white-space: nowrap;
   }
+  .video-player {
+    width: 100%; aspect-ratio: 16 / 9; background: #03060c;
+    border-radius: 12px; border: 1px solid var(--border);
+    display: block; margin-bottom: 14px;
+  }
+  .chapters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chap-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(7, 11, 20, 0.8); color: var(--fg);
+    font-size: 12.5px; cursor: pointer; transition: border-color 0.15s;
+  }
+  .chap-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .chap-ts { font-family: ui-monospace, monospace; color: var(--purple); font-weight: 700; margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -135,12 +148,27 @@
     <a href="../"><span class="brand-mark">A</span> ARCHITECTED</a>
     <span class="kicker" style="margin:0;color:var(--sky);">MATTER • CODE • SIMULATION</span>
   </div>
-  <div class="kicker">EPISODE 02 // INTERACTIVE COMPANION LAB</div>
-  <h1>Bloodstream Nanobots: Reynolds-Number &amp; Brownian Scale Explorer</h1>
+  <div class="kicker">EPISODE 02 // FULL 1440p EPISODE &amp; INTERACTIVE LAB</div>
+  <h1>Nanobots in Your Bloodstream: 2026 Reality vs. Sci-Fi Hype</h1>
   <p class="lead">
-    Drag a vehicle from human submarine scale (1 m) down to blood-cell (8 µm) and nanoparticle (100 nm) scale.
-    Watch the Reynolds number collapse across 11 orders of magnitude, triggering Purcell's Scallop Theorem and Brownian thermal buffeting—then audit the verified 2025–2026 primary papers.
+    Watch the full Studio v2 Episode 02 visual explainer (1440p + 4K vectors) below, then drag a swimmer from 1 meter down to
+    100 nanometers in the live Stokes-flow simulator to watch inertia vanish and audit the 2025–2026 primary literature.
   </p>
+
+  <section class="card">
+    <h2>Watch Episode 02 (4:24 · 1440p + 4K Vectors · Closed Captions)</h2>
+    <p class="sub">Studio v2 Dark Cinema Macro edition with synchronized English captions. Click any chapter to seek.</p>
+    <video id="epPlayer" class="video-player" controls preload="metadata" poster="../assets/thumbnail_ep02.png">
+      <source src="./video.mp4" type="video/mp4" />
+      <track kind="captions" label="English" srclang="en" src="./captions.vtt" default />
+    </video>
+    <div class="chapters">
+      <button class="chap-btn" type="button" onclick="const v=document.getElementById('epPlayer');v.currentTime=0;v.play();"><span class="chap-ts">0:00</span>Swimming in Honey (Re &lt; 0.001)</button>
+      <button class="chap-btn" type="button" onclick="const v=document.getElementById('epPlayer');v.currentTime=62;v.play();"><span class="chap-ts">1:02</span>The Bloodstream Gauntlet &amp; 0.7% Wall</button>
+      <button class="chap-btn" type="button" onclick="const v=document.getElementById('epPlayer');v.currentTime=122;v.play();"><span class="chap-ts">2:02</span>2026 Preclinical Reality Check</button>
+      <button class="chap-btn" type="button" onclick="const v=document.getElementById('epPlayer');v.currentTime=196;v.play();"><span class="chap-ts">3:16</span>FDA Governance &amp; Kill-Switch Fallacy</button>
+    </div>
+  </section>
 
   <section class="card">
     <h2>1. Live Scale &amp; Stokes-Flow Simulator</h2>

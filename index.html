@@ -62,34 +62,41 @@
     background: rgba(15, 23, 42, 0.78);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 26px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    padding: 22px;
+    display: grid;
+    grid-template-columns: 260px 1fr auto;
     align-items: center;
-    gap: 20px;
-    transition: border-color 0.2s;
+    gap: 22px;
+    transition: border-color 0.2s, transform 0.2s;
   }
   .ep-card:hover { border-color: rgba(45, 212, 191, 0.55); }
+  .ep-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  @media (max-width: 780px) {
+    .ep-card { grid-template-columns: 1fr; }
+  }
   .ep-meta { font-family: ui-monospace, monospace; font-size: 12px; color: var(--teal); margin-bottom: 6px; }
-  .ep-card h2 { font-size: 22px; margin-bottom: 8px; }
+  .ep-card h2 { font-size: 21px; margin-bottom: 8px; line-height: 1.25; }
   .ep-card p { color: var(--muted); max-width: 600px; font-size: 14px; }
   .btn {
     text-decoration: none;
-    padding: 11px 20px;
+    padding: 12px 20px;
     border-radius: 10px;
     background: var(--teal);
     color: #050810;
     font-weight: 800;
     font-size: 14px;
     white-space: nowrap;
+    display: inline-block;
+    text-align: center;
   }
-  .btn-muted {
-    background: rgba(148, 163, 184, 0.14);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    cursor: default;
-  }
+  .btn:hover { filter: brightness(1.08); }
   footer {
     margin-top: 56px;
     padding-top: 24px;
@@ -113,36 +120,38 @@
     <span class="tag">MATTER • CODE • SIMULATION</span>
   </nav>
 
-  <div class="tag">INTERACTIVE COMPANION LABS</div>
+  <div class="tag">PUBLISHED EPISODES &amp; INTERACTIVE LABS</div>
   <h1>Frontier science, simulated in code—not hype.</h1>
   <p class="lead">
-    Every episode of <strong>Architected</strong> ships with an open interactive simulation built directly from
-    peer-reviewed papers, paired with a Signal-vs-Noise physics audit and an honest look at who holds power over what comes next.
+    Watch full episodes of <strong>Architected</strong> alongside open interactive physics simulations built directly from
+    peer-reviewed papers, paired with a Signal-vs-Noise audit and an honest look at who holds power over what comes next.
   </p>
 
   <div class="ep-grid">
     <article class="ep-card">
+      <a href="./ep02/"><img class="ep-thumb" src="./assets/thumbnail_ep02.png" alt="Episode 02 Thumbnail — Nanobots in Your Bloodstream" /></a>
       <div>
-        <div class="ep-meta">EPISODE 01 // INTERACTIVE FRONTIER • LIVE</div>
-        <h2>How AI Invents "Impossible" Materials (And Who Owns Geometry)</h2>
+        <div class="ep-meta" style="color: var(--purple);">EPISODE 02 // PUBLISHED • 4:24 • 1440p + 4K VECTORS</div>
+        <h2>Nanobots in Your Bloodstream: 2026 Reality vs. Sci-Fi Hype</h2>
         <p>
-          Explore real cellular-solid hinge kinematics: invert a honeycomb's geometry to flip Poisson's ratio negative,
-          audit 2026 inverse-design breakthroughs (MetaSeq, UC Berkeley), and weigh the Nov 2025 USPTO AI patent shift.
+          Full narrated episode + interactive Reynolds-number &amp; Brownian scale explorer showing why shrinking a submarine fails at
+          the nanoscale—auditing 2025–2026 magnetic microbot breakthroughs &amp; FDA combination-product rules.
         </p>
       </div>
-      <a class="btn" href="./ep01/">Launch Simulator →</a>
+      <a class="btn" href="./ep02/">Watch &amp; Simulate →</a>
     </article>
 
     <article class="ep-card">
+      <a href="./ep01/"><img class="ep-thumb" src="./assets/thumbnail_ep01.png" alt="Episode 01 Thumbnail — How AI Invents Impossible Materials" /></a>
       <div>
-        <div class="ep-meta" style="color: var(--purple);">EPISODE 02 // HYPE VS. PHYSICS • LIVE</div>
-        <h2>Nanobots in Your Bloodstream: 2026 Reality vs. Sci-Fi Hype</h2>
+        <div class="ep-meta">EPISODE 01 // PUBLISHED • 3:44 • 1080p HD</div>
+        <h2>How AI Invents "Impossible" Materials (And Who Owns Geometry)</h2>
         <p>
-          Interactive Reynolds-number &amp; Brownian-motion scale explorer showing why shrinking a submarine fails at
-          the nanoscale—and auditing 2025–2026 magnetic microbot breakthroughs &amp; FDA combination-product rules.
+          Full narrated episode + live cellular-solid hinge kinematics: invert a honeycomb's geometry to flip Poisson's ratio negative,
+          audit 2026 inverse-design papers (MetaSeq, UC Berkeley), and weigh the Nov 2025 USPTO AI patent shift.
         </p>
       </div>
-      <a class="btn" href="./ep02/">Launch Simulator →</a>
+      <a class="btn" href="./ep01/">Watch &amp; Simulate →</a>
     </article>
   </div>
 
