@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Architected // EP 03 Lab — Quantum Error Correction &amp; Surface-Code Simulator</title>
+<meta name="description" content="Interactive 2D Surface-Code stabilizer checkerboard and Error-Threshold simulator built from 2025–2026 Nature & arXiv quantum error correction breakthroughs." />
+<meta property="og:url" content="https://git-architected.github.io/ep03/" />
+<meta property="og:title" content="Architected // EP 03 — 2D Surface-Code &amp; Threshold Cliff Lab" />
+<meta property="og:description" content="Inject bit and phase flips into a 49-qubit Surface Code, watch parity ancillas catch errors without peeking, and cross the 0.85% error threshold." />
+<meta property="og:image" content="https://git-architected.github.io/assets/thumbnail_ep03.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="../assets/architected_avatar.png" />
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0f172a;
+    --border: rgba(148, 163, 184, 0.2);
+    --fg: #f8fafc;
+    --muted: #94a3b8;
+    --teal: #2dd4bf;
+    --rose: #fb7185;
+    --sky: #38bdf8;
+    --amber: #fbbf24;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 22% 0%, #10203a 0%, var(--bg) 55%);
+    color: var(--fg);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 30px 20px 72px; }
+  .brand-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 18px; margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-nav a {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--fg);
+    font-weight: 900; letter-spacing: 0.08em; font-size: 15px;
+  }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1.5px solid rgba(45, 212, 191, 0.65);
+    background: rgba(45, 212, 191, 0.1);
+    display: grid; place-items: center;
+    font-family: ui-monospace, monospace; color: var(--teal);
+  }
+  .kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; letter-spacing: 0.08em; color: var(--teal);
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  h1 { font-size: clamp(28px, 4.5vw, 42px); font-weight: 800; line-height: 1.15; margin-bottom: 12px; }
+  .lead { color: var(--muted); max-width: 780px; font-size: 16px; margin-bottom: 28px; }
+  .card {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; margin-bottom: 24px;
+  }
+  .card h2 { font-size: 20px; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    padding: 14px 16px; border-radius: 12px;
+    background: rgba(7, 11, 20, 0.75); border: 1px solid var(--border);
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .controls label { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .controls input[type="range"] { accent-color: var(--teal); width: 155px; }
+  .controls .val { font-family: ui-monospace, monospace; color: var(--fg); min-width: 58px; }
+  .btn {
+    padding: 7px 13px; border-radius: 8px;
+    border: 1px solid rgba(45, 212, 191, 0.45);
+    background: rgba(45, 212, 191, 0.14); color: #ccfbf1;
+    font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  .btn:hover { background: rgba(45, 212, 191, 0.26); }
+  .btn-amber { border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.14); color: #fef3c7; }
+  .btn-rose { border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.14); color: #ffe4e6; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .panel {
+    background: rgba(7, 11, 20, 0.76); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 700; gap: 8px; }
+  .mono { font-family: ui-monospace, monospace; font-size: 13px; }
+  canvas { width: 100%; height: 340px; display: block; border-radius: 8px; cursor: pointer; }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px; margin-top: 16px;
+  }
+  .stat {
+    background: rgba(7, 11, 20, 0.82); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .stat-k { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+  .stat-v { font-family: ui-monospace, monospace; font-size: 18px; font-weight: 800; margin-top: 4px; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace; white-space: nowrap; }
+  .pill-real { background: rgba(45, 212, 191, 0.16); color: var(--teal); }
+  .pill-hype { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+  .pill-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+  .row {
+    display: grid; grid-template-columns: 1.2fr 2fr auto; gap: 14px;
+    align-items: center; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px;
+  }
+  @media (max-width: 680px) { .row { grid-template-columns: 1fr; } }
+  .sources { list-style: none; display: grid; gap: 10px; }
+  .sources li {
+    padding: 10px 14px; border-radius: 10px;
+    background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border);
+    font-size: 13.5px; color: var(--muted);
+  }
+  .sources a { color: var(--sky); text-decoration: none; font-weight: 600; }
+  .sources a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand-nav">
+    <a href="../"><span class="brand-mark">A</span> ARCHITECTED</a>
+    <span class="kicker" style="margin:0;color:var(--sky);">MATTER • CODE • SIMULATION</span>
+  </div>
+  <div class="kicker">EPISODE 03 // INTERACTIVE COMPANION LAB</div>
+  <h1>Why 1,000 "Bad" Qubits Beat 1 Good One: Surface-Code &amp; Threshold Lab</h1>
+  <p class="lead">
+    Click any data qubit on the 2D Surface-Code checkerboard to inject Bit-Flips (X) or Phase-Flips (Z). Watch how helper
+    stabilizer tiles detect error endpoints via parity <em>without ever peeking at or collapsing the secret quantum state</em>—then drag the physical error rate across the 0.85% threshold cliff.
+  </p>
+
+  <section class="card">
+    <h2>1. Live 2D Surface-Code Parity &amp; Threshold Cliff Simulator</h2>
+    <p class="sub">Left: Distance-5 surface-code patch (25 data qubits + 24 parity ancillas). Click qubits to inject errors, then run the Minimum-Weight Decoder.</p>
+
+    <div class="controls">
+      <button id="modeX" class="btn btn-rose" type="button">Click Mode: Bit-Flip (X)</button>
+      <button id="burstBtn" class="btn btn-amber" type="button">Inject Random Noise</button>
+      <button id="decodeBtn" class="btn" type="button">Run Syndrome Decoder</button>
+      <button id="clearBtn" class="btn" type="button" style="border-color:var(--border);background:transparent;color:var(--muted)">Reset Grid</button>
+      <label style="margin-left:auto">Physical Gate Error p
+        <input id="errSlider" type="range" min="-3.5" max="-1.5" step="0.02" value="-2.7" />
+        <span id="errVal" class="val">0.20%</span>
+      </label>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <span>2D Surface Code (d = 5 · 49 Physical Qubits)</span>
+          <span id="logicalBadge" class="mono" style="color:var(--teal)">LOGICAL STATE INTACT</span>
+        </div>
+        <canvas id="cGrid"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span>Threshold Cliff: p_L vs. Code Distance d</span>
+          <span id="threshBadge" class="mono" style="color:var(--teal)">BELOW THRESHOLD (Λ = 4.2×)</span>
+        </div>
+        <canvas id="cPlot"></canvas>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-k">ACTIVE SYNDROME BEACONS</div><div id="sSyn" class="stat-v" style="color:var(--teal)">0 / 24</div></div>
+      <div class="stat"><div class="stat-k">SUPPRESSION FACTOR (Λ)</div><div id="sLambda" class="stat-v" style="color:var(--sky)">4.25× / step</div></div>
+      <div class="stat"><div class="stat-k">d = 7 LOGICAL ERROR / CYCLE</div><div id="sPL7" class="stat-v" style="color:var(--amber)">2.4 × 10⁻⁴</div></div>
+      <div class="stat"><div class="stat-k">qLDPC GROSS-CODE SAVING</div><div id="sGross" class="stat-v" style="color:var(--purple);font-size:16px">288q vs ~3,000q (10×)</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Physics vs. Hype Scorecard (December 2026 Audit)</h2>
+    <p class="sub">Separating peer-reviewed error-correction milestones from corporate press releases and cryptographic panic.</p>
+    <div class="row">
+      <strong>"Adding qubits only adds more noise."</strong>
+      <span>Falsified in hardware across superconducting (Google Willow, Λ = 2.14), trapped-ion (Microsoft/Quantinuum, Nature June 2026), and neutral-atom (QuEra, Nature Jan 2026) processors.</span>
+      <span class="pill pill-real">SOLVED BELOW THRESHOLD</span>
+    </div>
+    <div class="row">
+      <strong>"Topological Majorana chips already eliminated the 1,000-qubit tax."</strong>
+      <span>Nature's Feb 2025 peer-review file and June 2026 Matters Arising critique confirm zero topological qubits have been independently verified in hardware yet.</span>
+      <span class="pill pill-hype">UNVERIFIED HYPE</span>
+    </div>
+    <div class="row">
+      <strong>"Dual-rail erasure &amp; qLDPC codes slash physical overhead."</strong>
+      <span>Verified: Aug 2026 Nature dual-rail cavity gates flag photon-loss erasures (doubling distance power), while IBM's [[144,12,12]] Gross code cuts memory overhead ~10× via long-range couplers.</span>
+      <span class="pill pill-real">REAL 2025–26 ENGINEERING</span>
+    </div>
+    <div class="row">
+      <strong>"RSA-2048 is safe to ignore until million-qubit machines exist."</strong>
+      <span>Gidney (May 2025) cut RSA-2048 estimates 20× to &lt;1M noisy qubits (~1,400 logical), and "Harvest Now, Decrypt Later" puts long-lived medical, defense, and grid secrets at risk the day they are intercepted.</span>
+      <span class="pill pill-warn">PRESENT-DAY HARVEST RISK</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Primary Sources &amp; Papers Cited</h2>
+    <ul class="sources">
+      <li>Google Quantum AI, <em>Nature</em> (Dec 2024 / 2025) — Quantum error correction below the surface code threshold (Willow 105q, Λ = 2.14 ± 0.02).</li>
+      <li>Microsoft Quantum &amp; Quantinuum, <em>Nature</em> 654 (June 2026, <a href="https://doi.org/10.1038/s41586-026-10628-y" target="_blank" rel="noopener">doi:10.1038/s41586-026-10628-y</a>) — Improved logical error rates via active syndrome extraction.</li>
+      <li>Superconducting Dual-Rail Cavity Erasure Qubits, <em>Nature</em> (Aug 5, 2026) — Error-detectable two-qubit entangling gates (~0.53% heralded erasure).</li>
+      <li>Bravyi et al. (IBM Quantum), <em>Nature</em> 627, 778 &amp; Loon/Kookaburra Roadmap (2025–2026) — High-threshold <code>[[144, 12, 12]]</code> bivariate bicycle ("Gross") qLDPC codes.</li>
+      <li>Craig Gidney (Google Quantum AI, May 2025), <a href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noopener">arXiv:2505.15917</a> — <em>How to factor 2048 bit RSA integers with less than a million noisy qubits</em>.</li>
+      <li>Riverlane &amp; Nature Research Intelligence (Nov 26, 2026) — <em>The Quantum Error Correction Report 2026</em> &amp; NIST Post-Quantum Standards (<code>FIPS 203 ML-KEM</code>, <code>FIPS 204 ML-DSA</code>).</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+  const N = 5; // 5x5 rotated surface code data qubits
+  const xErr = Array.from({ length: N }, () => Array(N).fill(0));
+  const zErr = Array.from({ length: N }, () => Array(N).fill(0));
+  let decoderChains = [];
+  let clickIsX = true;
+
+  const cGrid = document.getElementById("cGrid");
+  const cPlot = document.getElementById("cPlot");
+  const gctx = cGrid.getContext("2d");
+  const pctx = cPlot.getContext("2d");
+
+  const modeBtn = document.getElementById("modeX");
+  const burstBtn = document.getElementById("burstBtn");
+  const decodeBtn = document.getElementById("decodeBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const errSlider = document.getElementById("errSlider");
+  const errVal = document.getElementById("errVal");
+
+  function fitCanvas(c, ctx) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = c.getBoundingClientRect();
+    c.width = Math.round(rect.width * dpr);
+    c.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rect.width, h: rect.height };
+  }
+
+  // Build bulk + boundary Z and X stabilizers for 5x5 rotated surface code
+  const stabilizers = [];
+  for (let r = 0; r < N - 1; r++) {
+    for (let c = 0; c < N - 1; c++) {
+      const type = ((r + c) % 2 === 0) ? "Z" : "X"; // Z catches X bit-flips; X catches Z phase-flips
+      stabilizers.push({
+        type,
+        cx: c + 0.5,
+        cy: r + 0.5,
+        qubits: [[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]],
+      });
+    }
+  }
+  // Weight-2 boundary stabilizers so total checks = 24 (25 data - 1 logical = 24 checks)
+  for (let c = 0; c < N - 1; c++) {
+    if (c % 2 === 0) stabilizers.push({ type: "X", cx: c + 0.5, cy: -0.38, qubits: [[0, c], [0, c + 1]], boundary: true });
+    if ((N - 2 + c) % 2 === 1) stabilizers.push({ type: "X", cx: c + 0.5, cy: N - 0.62, qubits: [[N - 1, c], [N - 1, c + 1]], boundary: true });
+  }
+  for (let r = 0; r < N - 1; r++) {
+    if (r % 2 === 1) stabilizers.push({ type: "Z", cx: -0.38, cy: r + 0.5, qubits: [[r, 0], [r + 1, 0]], boundary: true });
+    if ((r + N - 2) % 2 === 0) stabilizers.push({ type: "Z", cx: N - 0.62, cy: r + 0.5, qubits: [[r, N - 1], [r + 1, N - 1]], boundary: true });
+  }
+
+  function evalSyndromes() {
+    let litCount = 0;
+    for (const st of stabilizers) {
+      let parity = 0;
+      for (const [r, c] of st.qubits) {
+        parity ^= (st.type === "Z" ? xErr[r][c] : zErr[r][c]);
+      }
+      st.lit = parity === 1;
+      if (st.lit) litCount++;
+    }
+    document.getElementById("sSyn").textContent = `${litCount} / 24`;
+
+    // Logical X operator spans left-to-right; check top-row Z parity / left-col X parity before correction
+    let logX = 0, logZ = 0;
+    for (let i = 0; i < N; i++) {
+      logX ^= xErr[i][0];
+      logZ ^= zErr[0][i];
+    }
+    const badge = document.getElementById("logicalBadge");
+    if (litCount === 0 && (logX || logZ)) {
+      badge.textContent = "UNDETECTED LOGICAL FLIP!";
+      badge.style.color = "var(--rose)";
+    } else if (litCount > 0) {
+      badge.textContent = `${litCount} SYNDROMES FLAGGED`;
+      badge.style.color = "var(--amber)";
+    } else {
+      badge.textContent = "LOGICAL STATE INTACT";
+      badge.style.color = "var(--teal)";
+    }
+  }
+
+  function gridTransform(w, h) {
+    const span = Math.min(w, h) * 0.66;
+    const step = span / (N - 1);
+    const ox = (w - span) * 0.5;
+    const oy = (h - span) * 0.5;
+    return { step, ox, oy };
+  }
+
+  function drawSurfaceCode() {
+    const { w, h } = fitCanvas(cGrid, gctx);
+    gctx.fillStyle = "#060a14";
+    gctx.fillRect(0, 0, w, h);
+
+    const { step, ox, oy } = gridTransform(w, h);
+    evalSyndromes();
+
+    // Draw stabilizer plaquettes
+    for (const st of stabilizers) {
+      const px = ox + st.cx * step;
+      const py = oy + st.cy * step;
+      const sz = st.boundary ? step * 0.52 : step * 0.88;
+      gctx.beginPath();
+      gctx.roundRect(px - sz / 2, py - sz / 2, sz, sz, 10);
+      if (st.type === "Z") {
+        gctx.fillStyle = st.lit ? "rgba(45, 212, 191, 0.42)" : "rgba(45, 212, 191, 0.08)";
+        gctx.strokeStyle = st.lit ? "#5eead4" : "rgba(45, 212, 191, 0.25)";
+      } else {
+        gctx.fillStyle = st.lit ? "rgba(251, 191, 36, 0.42)" : "rgba(192, 132, 252, 0.08)";
+        gctx.strokeStyle = st.lit ? "#fde047" : "rgba(192, 132, 252, 0.25)";
+      }
+      gctx.lineWidth = st.lit ? 2.6 : 1.2;
+      gctx.fill();
+      gctx.stroke();
+
+      gctx.fillStyle = st.lit ? "#f8fafc" : "rgba(148,163,184,0.45)";
+      gctx.font = "700 11px ui-monospace, monospace";
+      gctx.textAlign = "center";
+      gctx.textBaseline = "middle";
+      gctx.fillText(st.type, px, py);
+    }
+
+    // Draw decoder matching paths if present
+    for (const ch of decoderChains) {
+      gctx.strokeStyle = ch.col;
+      gctx.lineWidth = 3.5;
+      gctx.setLineDash([6, 5]);
+      gctx.beginPath();
+      gctx.moveTo(ox + ch.x1 * step, oy + ch.y1 * step);
+      gctx.lineTo(ox + ch.x2 * step, oy + ch.y2 * step);
+      gctx.stroke();
+      gctx.setLineDash([]);
+    }
+
+    // Draw 25 physical data qubits
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const qx = ox + c * step;
+        const qy = oy + r * step;
+        const hx = xErr[r][c], hz = zErr[r][c];
+        gctx.beginPath();
+        gctx.arc(qx, qy, (hx || hz) ? 13 : 10, 0, Math.PI * 2);
+        if (hx && hz) gctx.fillStyle = "#c084fc";
+        else if (hx) gctx.fillStyle = "#fb7185";
+        else if (hz) gctx.fillStyle = "#fbbf24";
+        else gctx.fillStyle = "#e2e8f0";
+        gctx.fill();
+        gctx.strokeStyle = "#070b14";
+        gctx.lineWidth = 2.2;
+        gctx.stroke();
+
+        if (hx || hz) {
+          gctx.fillStyle = "#070b14";
+          gctx.font = "800 11px ui-monospace, monospace";
+          gctx.textAlign = "center";
+          gctx.textBaseline = "middle";
+          gctx.fillText(hx && hz ? "Y" : (hx ? "X" : "Z"), qx, qy);
+        }
+      }
+    }
+
+    // Legend footer
+    gctx.textAlign = "left";
+    gctx.fillStyle = "#94a3b8";
+    gctx.font = "600 11.5px system-ui, sans-serif";
+    gctx.fillText("Teal Z-tiles flag Bit-Flips (X)  ·  Purple/Amber X-tiles flag Phase-Flips (Z)", 14, h - 14);
+  }
+
+  function runDecoder() {
+    decoderChains = [];
+    // Minimum-weight greedy syndrome clearing: flip data qubits along shortest taxicab path to nearest lit partner or open boundary
+    for (const type of ["Z", "X"]) {
+      const mat = type === "Z" ? xErr : zErr;
+      let safety = 0;
+      while (safety++ < 20) {
+        evalSyndromes();
+        const lit = stabilizers.filter((s) => s.type === type && s.lit);
+        if (lit.length === 0) break;
+        const s0 = lit[0];
+        // Candidate targets: other lit stabilizers of same type, OR nearest matching open boundary
+        let bestTarget = null;
+        let bestDist = Infinity;
+
+        // Distance to open boundary (left/right for Z-checks -> X errors; top/bottom for X-checks -> Z errors)
+        const bDist = type === "Z"
+          ? Math.min(s0.cx + 0.5, (N - 0.5) - s0.cx)
+          : Math.min(s0.cy + 0.5, (N - 0.5) - s0.cy);
+        bestDist = bDist;
+        bestTarget = { boundary: true };
+
+        for (let j = 1; j < lit.length; j++) {
+          const d = Math.abs(lit[j].cx - s0.cx) + Math.abs(lit[j].cy - s0.cy);
+          if (d < bestDist) {
+            bestDist = d;
+            bestTarget = lit[j];
+          }
+        }
+
+        const col = type === "Z" ? "#5eead4" : "#fde047";
+        if (bestTarget.boundary) {
+          if (type === "Z") {
+            const row = Math.max(0, Math.min(N - 1, Math.round(s0.cy - 0.5)));
+            const toLeft = (s0.cx + 0.5) <= ((N - 0.5) - s0.cx);
+            const cEnd = toLeft ? 0 : N - 1;
+            const cStart = Math.max(0, Math.min(N - 1, toLeft ? Math.floor(s0.cx) : Math.ceil(s0.cx)));
+            for (let c = Math.min(cStart, cEnd); c <= Math.max(cStart, cEnd); c++) mat[row][c] ^= 1;
+            decoderChains.push({ x1: s0.cx, y1: s0.cy, x2: toLeft ? -0.45 : N - 0.55, y2: row, col });
+          } else {
+            const colIdx = Math.max(0, Math.min(N - 1, Math.round(s0.cx - 0.5)));
+            const toTop = (s0.cy + 0.5) <= ((N - 0.5) - s0.cy);
+            const rEnd = toTop ? 0 : N - 1;
+            const rStart = Math.max(0, Math.min(N - 1, toTop ? Math.floor(s0.cy) : Math.ceil(s0.cy)));
+            for (let r = Math.min(rStart, rEnd); r <= Math.max(rStart, rEnd); r++) mat[r][colIdx] ^= 1;
+            decoderChains.push({ x1: s0.cx, y1: s0.cy, x2: colIdx, y2: toTop ? -0.45 : N - 0.55, col });
+          }
+        } else {
+          let rCur = Math.max(0, Math.min(N - 1, Math.round(s0.cy - 0.5)));
+          let cCur = Math.max(0, Math.min(N - 1, Math.round(s0.cx - 0.5)));
+          const rTgt = Math.max(0, Math.min(N - 1, Math.round(bestTarget.cy - 0.5)));
+          const cTgt = Math.max(0, Math.min(N - 1, Math.round(bestTarget.cx - 0.5)));
+          // Flip shortest L-path of data qubits between the two syndrome tiles
+          const dc = cTgt >= cCur ? 1 : -1;
+          for (let c = cCur; c !== cTgt + dc; c += dc) {
+            if ((dc > 0 && c < Math.ceil(bestTarget.cx) && c >= Math.ceil(s0.cx)) ||
+                (dc < 0 && c <= Math.floor(s0.cx) && c > Math.floor(bestTarget.cx))) {
+              mat[rCur][c] ^= 1;
+            }
+          }
+          const dr = rTgt >= rCur ? 1 : -1;
+          const cFixed = Math.max(0, Math.min(N - 1, Math.round(bestTarget.cx - 0.5)));
+          for (let r = rCur; r !== rTgt + dr; r += dr) {
+            if ((dr > 0 && r < Math.ceil(bestTarget.cy) && r >= Math.ceil(s0.cy)) ||
+                (dr < 0 && r <= Math.floor(s0.cy) && r > Math.floor(bestTarget.cy))) {
+              mat[r][cFixed] ^= 1;
+            }
+          }
+          decoderChains.push({ x1: s0.cx, y1: s0.cy, x2: bestTarget.cx, y2: bestTarget.cy, col });
+          // Fallback single-qubit touch if diagonal adjacency missed
+          evalSyndromes();
+          if (s0.lit && bestTarget.lit) {
+            const shared = s0.qubits.find(([qr, qc]) => bestTarget.qubits.some(([br, bc]) => br === qr && bc === qc));
+            if (shared) mat[shared[0]][shared[1]] ^= 1;
+          }
+        }
+      }
+    }
+    drawSurfaceCode();
+  }
+
+  function drawThresholdPlot() {
+    const { w, h } = fitCanvas(cPlot, pctx);
+    pctx.fillStyle = "#060a14";
+    pctx.fillRect(0, 0, w, h);
+
+    const p = Math.pow(10, parseFloat(errSlider.value));
+    const pTh = 0.0085; // 0.85% surface-code circuit threshold
+    errVal.textContent = (p * 100).toFixed(2) + "%";
+
+    const lambda = pTh / p;
+    document.getElementById("sLambda").textContent = lambda >= 1 ? `${lambda.toFixed(2)}× / step` : `${lambda.toFixed(2)}× (WORSE)`;
+    const pL7 = Math.min(0.5, 0.08 * Math.pow(p / pTh, 4));
+    document.getElementById("sPL7").textContent = pL7 < 1e-4 ? pL7.toExponential(1) : (pL7 * 100).toFixed(3) + "%";
+
+    const tb = document.getElementById("threshBadge");
+    if (p < pTh) {
+      tb.textContent = `BELOW THRESHOLD (Λ = ${lambda.toFixed(2)}×)`;
+      tb.style.color = "var(--teal)";
+    } else {
+      tb.textContent = "ABOVE THRESHOLD (QUBITS HURT!)";
+      tb.style.color = "var(--rose)";
+    }
+
+    const padL = 56, padR = 24, padT = 28, padB = 42;
+    const gw = w - padL - padR, gh = h - padT - padB;
+
+    // Gridlines (log10 p from -3.5 to -1.5; log10 p_L from -9 to -0.3)
+    const xOf = (lp) => padL + ((lp - (-3.5)) / 2.0) * gw;
+    const yOf = (lpl) => padT + ((lpl - (-0.3)) / (-9.0 - (-0.3))) * gh;
+
+    // Threshold vertical cliff line
+    const tx = xOf(Math.log10(pTh));
+    pctx.fillStyle = "rgba(45, 212, 191, 0.06)";
+    pctx.fillRect(padL, padT, tx - padL, gh);
+    pctx.fillStyle = "rgba(244, 63, 94, 0.06)";
+    pctx.fillRect(tx, padT, padL + gw - tx, gh);
+
+    pctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
+    pctx.setLineDash([5, 5]);
+    pctx.beginPath(); pctx.moveTo(tx, padT); pctx.lineTo(tx, padT + gh); pctx.stroke();
+    pctx.setLineDash([]);
+    pctx.fillStyle = "#fbbf24";
+    pctx.font = "700 11px ui-monospace, monospace";
+    pctx.fillText("p_th ≈ 0.85%", tx - 38, padT - 8);
+
+    const curves = [
+      { d: 3, lbl: "d=3 (17q)", col: "#94a3b8" },
+      { d: 5, lbl: "d=5 (49q)", col: "#38bdf8" },
+      { d: 7, lbl: "d=7 (97q)", col: "#2dd4bf" },
+      { d: 11, lbl: "d=11 (241q)", col: "#c084fc" },
+    ];
+
+    for (const cv of curves) {
+      pctx.strokeStyle = cv.col;
+      pctx.lineWidth = 2.4;
+      pctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const lp = -3.5 + (i / 80) * 2.0;
+        const pv = Math.pow(10, lp);
+        const pl = Math.min(0.5, 0.08 * Math.pow(pv / pTh, (cv.d + 1) / 2));
+        const px = xOf(lp);
+        const py = Math.max(padT, Math.min(padT + gh, yOf(Math.log10(pl))));
+        if (i === 0) pctx.moveTo(px, py); else pctx.lineTo(px, py);
+      }
+      pctx.stroke();
+
+      // Operating dot at current p
+      const curPl = Math.min(0.5, 0.08 * Math.pow(p / pTh, (cv.d + 1) / 2));
+      const cx = xOf(Math.log10(p));
+      const cy = Math.max(padT, Math.min(padT + gh, yOf(Math.log10(curPl))));
+      pctx.fillStyle = cv.col;
+      pctx.beginPath(); pctx.arc(cx, cy, 4.5, 0, Math.PI * 2); pctx.fill();
+    }
+
+    // Legend
+    curves.forEach((cv, idx) => {
+      pctx.fillStyle = cv.col;
+      pctx.font = "700 11px ui-monospace, monospace";
+      pctx.fillText(cv.lbl, padL + 10, padT + gh - 68 + idx * 16);
+    });
+
+    pctx.strokeStyle = "rgba(148,163,184,0.35)";
+    pctx.strokeRect(padL, padT, gw, gh);
+    pctx.fillStyle = "#94a3b8";
+    pctx.font = "600 11px ui-monospace, monospace";
+    pctx.fillText("0.03%", padL, padT + gh + 18);
+    pctx.fillText("Physical Error p →", padL + gw * 0.36, padT + gh + 28);
+    pctx.fillText("3.0%", padL + gw - 34, padT + gh + 18);
+    pctx.fillText("10⁻¹", 14, padT + 14);
+    pctx.fillText("10⁻⁵", 14, padT + gh * 0.52);
+    pctx.fillText("10⁻⁹", 14, padT + gh - 4);
+  }
+
+  cGrid.addEventListener("click", (ev) => {
+    const rect = cGrid.getBoundingClientRect();
+    const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    const { step, ox, oy } = gridTransform(rect.width, rect.height);
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const qx = ox + c * step, qy = oy + r * step;
+        if (Math.hypot(mx - qx, my - qy) < 22) {
+          decoderChains = [];
+          if (clickIsX) xErr[r][c] ^= 1; else zErr[r][c] ^= 1;
+          drawSurfaceCode();
+          return;
+        }
+      }
+    }
+  });
+
+  modeBtn.addEventListener("click", () => {
+    clickIsX = !clickIsX;
+    modeBtn.textContent = clickIsX ? "Click Mode: Bit-Flip (X)" : "Click Mode: Phase-Flip (Z)";
+    modeBtn.className = clickIsX ? "btn btn-rose" : "btn btn-amber";
+  });
+
+  burstBtn.addEventListener("click", () => {
+    decoderChains = [];
+    const p = Math.min(0.22, Math.max(0.06, Math.pow(10, parseFloat(errSlider.value)) * 18));
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        xErr[r][c] = Math.random() < p ? 1 : 0;
+        zErr[r][c] = Math.random() < p * 0.7 ? 1 : 0;
+      }
+    }
+    drawSurfaceCode();
+  });
+
+  decodeBtn.addEventListener("click", runDecoder);
+
+  clearBtn.addEventListener("click", () => {
+    decoderChains = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { xErr[r][c] = 0; zErr[r][c] = 0; }
+    drawSurfaceCode();
+  });
+
+  errSlider.addEventListener("input", drawThresholdPlot);
+  window.addEventListener("resize", () => { drawSurfaceCode(); drawThresholdPlot(); });
+
+  // Seed one illustrative 2-qubit error chain on load so beacons glow right away
+  xErr[1][2] = 1; xErr[2][2] = 1;
+  zErr[3][1] = 1;
+  drawSurfaceCode();
+  drawThresholdPlot();
+})();
+</script>
+</body>
+</html>
